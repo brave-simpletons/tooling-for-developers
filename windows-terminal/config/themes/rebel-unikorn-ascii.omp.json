@@ -1,0 +1,547 @@
+{
+  "$schema": "https://raw.githubusercontent.com/JanDeDobbeleer/oh-my-posh/main/themes/schema.json",
+  "transient_prompt": {
+    "template": "\n{{ if .Segments.Time.CurrentDate }}<#ebcc34,#0b4e7a> {{ .Segments.Time.CurrentDate | date .Segments.Time.Format }} </><#0b4e7a,transparent> | </>\n{{ end }}{{ if .Segments.Git.Upstream }}<#193549,#95ffa4> {{ url .Segments.Git.UpstreamIcon .Segments.Git.UpstreamURL }} {{ url .Segments.Git.HEAD .Segments.Git.UpstreamURL }} </><#95ffa4,transparent> | </>\n{{ end }}<#100e23,#91ddff> {{ path .PWD .Segments.Path.Location }} </><#91ddff,#52205f> | </> {{ or .Env.OHMYPOSH_SHELL_LOGO \"SH PS\" }} [<{{if eq .Shell \"bash\" }}#228b22{{else if eq .Shell \"zsh\" }}#4169e1{{else if eq .Shell \"pwsh\" }}#52205f{{end}},transparent> | </><{{if eq .Shell \"bash\" }}#4da24d{{else if eq .Shell \"zsh\" }}#6686db{{else if eq .Shell \"pwsh\" }}#9b7da2{{end}},transparent> [] </>",
+    "foreground": "#cccccc",
+    "background": "transparent",
+    "foreground_templates": [
+      "{{if eq .Shell \"bash\" }}#200000{{end}}",
+      "{{if eq .Shell \"zsh\" }}#f6f6f6{{end}}",
+      "{{if eq .Shell \"pwsh\" }}#ff7979{{end}}"
+    ],
+    "background_templates": [
+      "{{if eq .Shell \"bash\" }}#228b22{{end}}",
+      "{{if eq .Shell \"zsh\" }}#4169e1{{end}}",
+      "{{if eq .Shell \"pwsh\" }}#52205f{{end}}"
+    ]
+  },
+  "blocks": [
+    {
+      "type": "prompt",
+      "alignment": "right",
+      "segments": [
+        {
+          "options": {
+            "precision": 1
+          },
+          "template": " RAM {{ round .PhysicalPercentUsed .Precision }} % ",
+          "foreground": "#222222",
+          "powerline_symbol": " |",
+          "background": "#8f43f3",
+          "type": "sysinfo",
+          "style": "powerline",
+          "invert_powerline": true
+        },
+        {
+          "template": "{{ if eq .Type \"ethernet\"}} ETH {{ end }}",
+          "foreground": "#222222",
+          "powerline_symbol": "|",
+          "background": "#2f894a",
+          "type": "connection",
+          "style": "powerline"
+        },
+        {
+          "template": "{{ if eq .Type \"wifi\"}} WIFI {{ if has .Env.OHMYPOSH_SHOW_SENSITIVE_DATA (list \"True\" \"TRUE\" \"true\") }}{{ .SSID }}{{ else }}***{{ end }} {{ end }}",
+          "foreground": "#222222",
+          "powerline_symbol": "|",
+          "background": "#00b4d8",
+          "type": "connection",
+          "style": "powerline"
+        },
+        {
+          "template": "{{ if eq .Type \"cellular\"}} LTE {{ if has .Env.OHMYPOSH_SHOW_SENSITIVE_DATA (list \"True\" \"TRUE\" \"true\") }}{{ .Name }}{{ else }}***{{ end }} {{ end }}",
+          "foreground": "#222222",
+          "powerline_symbol": "|",
+          "background": "#ff9f1a",
+          "type": "connection",
+          "style": "powerline"
+        },
+        {
+          "template": "{{ if eq .Type \"bluetooth\"}} BT {{ if has .Env.OHMYPOSH_SHOW_SENSITIVE_DATA (list \"True\" \"TRUE\" \"true\") }}{{ .Name }}{{ else }}***{{ end }} {{ end }}",
+          "foreground": "#222222",
+          "powerline_symbol": "|",
+          "background": "#ff6384",
+          "type": "connection",
+          "style": "powerline"
+        },
+        {
+          "options": {
+            "charged_icon": "BAT",
+            "charging_icon": "CHG",
+            "discharging_icon": "DIS"
+          },
+          "template": "{{ if not .Error }}{{ if eq .State.String \"Charging\" }}CHG{{ else if eq .State.String \"Discharging\" }}DIS{{ else if eq .State.String \"Full\" }}FULL{{ else }}BAT{{ end }} {{ .Percentage }}{{ else }}ERR {{ end }}% ",
+          "foreground": "#ffffff",
+          "powerline_symbol": "| ",
+          "background": "#f36943",
+          "type": "battery",
+          "style": "powerline",
+          "background_templates": [
+            "{{if eq \"Charging\" .State.String}}#40c4ff{{end}}",
+            "{{if eq \"Discharging\" .State.String}}#ff5722{{end}}",
+            "{{if eq \"Full\" .State.String}}#4caf50{{end}}"
+          ]
+        },
+        {
+          "options": {
+            "api_key": "<ENTER-YOUR-OWM-API-KEY__https://ohmyposh.dev/docs/segments/owm>",
+            "location": "<ENTER-YOUR-OWM-LOCATION__https://ohmyposh.dev/docs/segments/owm>",
+            "units": "metric",
+            "http_timeout": 500
+          },
+          "cache": {
+            "duration": "10m0s",
+            "strategy": "folder"
+          },
+          "leading_diamond": " |",
+          "trailing_diamond": "| ",
+          "template": " TEMP {{.Temperature}}C ",
+          "foreground": "#100e23",
+          "background": "#cccccc",
+          "type": "owm",
+          "style": "diamond",
+          "foreground_templates": [
+            "{{ if ge .Temperature 36 }}#eff1dc{{ end }}",
+            "{{ if ge .Temperature 32 }}#100e23{{ end }}",
+            "{{ if ge .Temperature 28 }}#100e23{{ end }}",
+            "{{ if ge .Temperature 24 }}#100e23{{ end }}",
+            "{{ if ge .Temperature 20 }}#100e23{{ end }}",
+            "{{ if ge .Temperature 16 }}#100e23{{ end }}",
+            "{{ if ge .Temperature 12 }}#100e23{{ end }}",
+            "{{ if ge .Temperature 8 }}#100e23{{ end }}",
+            "{{ if ge .Temperature 4 }}#100e23{{ end }}",
+            "{{ if ge .Temperature 0 }}#100e23{{ end }}",
+            "{{ if ge .Temperature -4 }}#100e23{{ end }}",
+            "{{ if ge .Temperature -8 }}#100e23{{ end }}",
+            "{{ if ge .Temperature -12 }}#eff1dc{{ end }}",
+            "{{ if ge .Temperature -16 }}#eff1dc{{ end }}",
+            "{{ if ge .Temperature -20 }}#eff1dc{{ end }}",
+            "{{ if ge .Temperature -24 }}#eff1dc{{ end }}",
+            "{{ if ge .Temperature -28 }}#100e23{{ end }}",
+            "{{ if ge .Temperature -32 }}#100e23{{ end }}",
+            "{{ if lt .Temperature -32 }}#100e23{{ end }}"
+          ],
+          "background_templates": [
+            "{{ if ge .Temperature 36 }}#9A0000{{ end }}",
+            "{{ if ge .Temperature 32 }}#FE0000{{ end }}",
+            "{{ if ge .Temperature 28 }}#FE5500{{ end }}",
+            "{{ if ge .Temperature 24 }}#FFAA01{{ end }}",
+            "{{ if ge .Temperature 20 }}#FFFF01{{ end }}",
+            "{{ if ge .Temperature 16 }}#D5FF01{{ end }}",
+            "{{ if ge .Temperature 12 }}#AAFF00{{ end }}",
+            "{{ if ge .Temperature 8 }}#80FF00{{ end }}",
+            "{{ if ge .Temperature 4 }}#05F7F8{{ end }}",
+            "{{ if ge .Temperature 0 }}#03E2FC{{ end }}",
+            "{{ if ge .Temperature -4 }}#00CCFF{{ end }}",
+            "{{ if ge .Temperature -8 }}#0066FF{{ end }}",
+            "{{ if ge .Temperature -12 }}#0000FE{{ end }}",
+            "{{ if ge .Temperature -16 }}#3317C9{{ end }}",
+            "{{ if ge .Temperature -20 }}#662E93{{ end }}",
+            "{{ if ge .Temperature -24 }}#B317C9{{ end }}",
+            "{{ if ge .Temperature -28 }}#FF00FE{{ end }}",
+            "{{ if ge .Temperature -32 }}#FF6EF6{{ end }}",
+            "{{ if lt .Temperature -32 }}#FEDCED{{ end }}"
+          ]
+        },
+        {
+          "options": {
+            "style": "austin",
+            "threshold": 1
+          },
+          "leading_diamond": " |",
+          "template": " {{ .FormattedMs }} ",
+          "foreground": "#8800dd",
+          "background": "#999999",
+          "type": "executiontime",
+          "style": "diamond"
+        },
+        {
+          "template": " {{ .CurrentDate | date .Format }} ",
+          "foreground": "#ebcc34",
+          "powerline_symbol": "|",
+          "background": "#0b4e7a",
+          "type": "time",
+          "style": "powerline",
+          "foreground_templates": [
+            "{{if ge .CurrentDate.Hour 19 }}#ffcccc{{end}}",
+            "{{if ge .CurrentDate.Hour 17 }}#ccccff{{end}}",
+            "{{if ge .CurrentDate.Hour 14 }}#ccffcc{{end}}",
+            "{{if ge .CurrentDate.Hour 12 }}#ccccff{{end}}",
+            "{{if ge .CurrentDate.Hour 9 }}#ccffcc{{end}}",
+            "{{if ge .CurrentDate.Hour 7 }}#ccccff{{end}}",
+            "{{if ge .CurrentDate.Hour 0 }}#ffcccc{{end}}"
+          ],
+          "background_templates": [
+            "{{if ge .CurrentDate.Hour 19 }}#7a0a4e{{end}}",
+            "{{if ge .CurrentDate.Hour 17 }}#0b4e7a{{end}}",
+            "{{if ge .CurrentDate.Hour 14 }}#4e7a0a{{end}}",
+            "{{if ge .CurrentDate.Hour 12 }}#0b4e7a{{end}}",
+            "{{if ge .CurrentDate.Hour 9 }}#4e7a0a{{end}}",
+            "{{if ge .CurrentDate.Hour 7 }}#0b4e7a{{end}}",
+            "{{if ge .CurrentDate.Hour 0 }}#7a0a4e{{end}}"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "prompt",
+      "alignment": "left",
+      "segments": [
+        {
+          "template": " ROOT ",
+          "foreground": "#cccc00",
+          "powerline_symbol": "|",
+          "background": "#aa1100",
+          "type": "root",
+          "style": "powerline",
+          "invert_powerline": true
+        },
+        {
+          "template": " {{ if  eq \"windows\" .OS }}{{ if .WSL }}WSL @ {{ end }}WIN{{ else if eq \"macos\" .OS }}MAC{{ else if eq \"linux\" .OS }}LIN{{ end }} ",
+          "foreground": "#26C6DA",
+          "powerline_symbol": "|",
+          "background": "#546E7A",
+          "type": "os",
+          "style": "powerline",
+          "foreground_templates": [
+            "{{if eq \"windows\" .OS}}#00bfff{{end}}",
+            "{{if eq \"macos\" .OS}}#9ED4E8{{end}}",
+            "{{if eq \"alpine\" .OS}}#00FF00{{end}}",
+            "{{if eq \"raspbian\" .OS}}#FFA500{{end}}",
+            "{{if eq \"fedora\" .OS}}#FFD700{{end}}",
+            "{{if eq \"ubuntu\" .OS}}#FFA500{{end}}",
+            "{{if eq \"linux\" .OS}}#FFD700{{end}}",
+            "{{if .WSL}}#00FF00{{end}}"
+          ],
+          "background_templates": [
+            "{{if eq \"windows\" .OS}}#1c1c1c{{end}}",
+            "{{if eq \"macos\" .OS}}#333A41{{end}}",
+            "{{if eq \"alpine\" .OS}}#343A40{{end}}",
+            "{{if eq \"raspbian\" .OS}}#C51A4A{{end}}",
+            "{{if eq \"fedora\" .OS}}#294172{{end}}",
+            "{{if eq \"ubuntu\" .OS}}#DD4814{{end}}",
+            "{{if eq \"linux\" .OS}}#1F1F1F{{end}}",
+            "{{if .WSL}}#001E3F{{end}}"
+          ]
+        },
+        {
+          "template": " {{ if .SSHSession }} SSH {{ end }}{{ if has .Env.OHMYPOSH_SHOW_SENSITIVE_DATA (list \"True\" \"TRUE\" \"true\") }}{{ .UserName }}@{{ .HostName }}{{ else }}***@***{{ end }} ",
+          "foreground": "#0c0c0c",
+          "powerline_symbol": "|",
+          "background": "#999999",
+          "type": "session",
+          "style": "powerline"
+        },
+        {
+          "options": {
+            "parse_kubeconfig": true
+          },
+          "template": " K8S {{ .Context }}::{{ if .Namespace }}{{.Namespace}}{{else}}default{{end}} ",
+          "foreground": "#0C0C0C",
+          "powerline_symbol": "|",
+          "background": "#ebcc34",
+          "type": "kubectl",
+          "style": "powerline"
+        },
+        {
+          "template": " DD {{ .Context }} ",
+          "foreground": "#FFFFFF",
+          "powerline_symbol": "|",
+          "background": "#0B59E7",
+          "type": "docker",
+          "style": "powerline"
+        },
+        {
+          "template": " AZ {{ .TenantDisplayName }}::{{ .Name }} ",
+          "foreground": "#000000",
+          "powerline_symbol": "|",
+          "background": "#9ec3f0",
+          "type": "az",
+          "style": "powerline"
+        },
+        {
+          "template": " AWS {{.Profile}}{{if .Region}}@{{.Region}}{{end}} ",
+          "foreground": "#ffffff",
+          "powerline_symbol": "|",
+          "background": "#FFA400",
+          "type": "aws",
+          "style": "powerline"
+        },
+        {
+          "template": " GCP {{.Project}}::{{.Account}} ",
+          "foreground": "#ffffff",
+          "powerline_symbol": "|",
+          "background": "#47888d",
+          "type": "gcp",
+          "style": "powerline"
+        }
+      ],
+      "newline": true
+    },
+    {
+      "type": "prompt",
+      "alignment": "right",
+      "segments": [
+        {
+          "template": "{{ if has .Env.OHMYPOSH_SHOW_COPILOT (list \"True\" \"TRUE\" \"true\") }}{{ if .Segments.Contains \"Copilot\" }}{{else}}<f>>> NEED TO AUTH.: `oh-my-posh auth copilot` <<</f>{{ end }}{{else}}{{end}}",
+          "foreground": "#E06C75",
+          "type": "text",
+          "style": "plain"
+        },
+        {
+          "options": {
+            "http_timeout": 1000
+          },
+          "cache": {
+            "duration": "5m",
+            "strategy": "session"
+          },
+          "leading_diamond": "|",
+          "trailing_diamond": "| ",
+          "template": "{{ if has .Env.OHMYPOSH_SHOW_COPILOT (list \"True\" \"TRUE\" \"true\") }} GH Copilot ({{ if .Inline.Unlimited }}{{else}}PRM {{ .Premium.Percent.String }}% used{{end}}{{ if .Inline.Unlimited }}{{else}} | INL {{ .Inline.Percent.String }}% used{{end}}{{ if .Chat.Unlimited }}{{else}} | CHT {{ .Chat.Percent.String }}% used{{end}}) Renew on {{ .BillingCycleEnd }} {{else}}{{end}}",
+          "foreground": "#807b75",
+          "background": "#4f4a66",
+          "type": "copilot",
+          "style": "diamond"
+        },
+        {
+          "options": {
+            "display_stash_count": true,
+            "display_status": true,
+            "display_upstream_icon": true,
+            "fetch_stash_count": true,
+            "fetch_status": true,
+            "fetch_upstream_icon": true
+          },
+          "leading_diamond": "|",
+          "trailing_diamond": "|",
+          "template": " {{ if .Upstream }}UP{{ else }}LOCAL{{ end }} {{ .Ref }}{{ if .Staging.Changed }} | STG {{ .Staging.String }}{{ end }}{{ if .Working.Changed }} | WIP {{ .Working.String }}{{ end }}{{ if gt .StashCount 0 }} | STASH {{ .StashCount }}{{ end }}{{ if or .Behind .Ahead }} | BEH {{ .Behind }} / AHD {{ .Ahead }}{{ end }} ",
+          "foreground": "#193549",
+          "background": "#95ffa4",
+          "type": "git",
+          "style": "diamond",
+          "background_templates": [
+            "{{ if or (.Working.Changed) (.Staging.Changed) }}#FFEB3B{{ end }}",
+            "{{ if and (gt .Ahead 0) (gt .Behind 0) }}#FFCC80{{ end }}",
+            "{{ if gt .Ahead 0 }}#B388FF{{ end }}",
+            "{{ if gt .Behind 0 }}#B388FB{{ end }}"
+          ]
+        }
+      ],
+      "newline": true
+    },
+    {
+      "type": "prompt",
+      "alignment": "left",
+      "segments": [
+        {
+          "template": " ROOT ",
+          "foreground": "#cccc00",
+          "powerline_symbol": "|",
+          "background": "#aa1100",
+          "type": "root",
+          "style": "powerline",
+          "invert_powerline": true
+        },
+        {
+          "template": " {{ if gt .Code 0 }}X {{ .Meaning }} {{ .String }}{{ else }}OK{{ end }} ",
+          "foreground": "#ffffff",
+          "powerline_symbol": "|",
+          "background": "#ff8080",
+          "type": "exit",
+          "style": "powerline"
+        },
+        {
+          "options": {
+            "folder_icon": "DIR",
+            "folder_separator_icon": " / ",
+            "home_icon": "HOME",
+            "style": "full"
+          },
+          "template": " {{ path .Path .Location}} ",
+          "foreground": "#100e23",
+          "powerline_symbol": "| ",
+          "background": "#91ddff",
+          "type": "path",
+          "style": "powerline"
+        },
+        {
+          "options": {
+            "always_enabled": true
+          },
+          "leading_diamond": "<f><#ffeb3b,transparent> |</></f>",
+          "trailing_diamond": "<f><#ffeb3b,transparent>| </></f>",
+          "template": "{{ if .Segments.Contains \"Git\" }}{{ if .Error }}<#aa1100,transparent> ERR {{ .Error }}</>{{ else }}{{if any .Version .Name}}{{ if .Version }} v{{.Version}}{{ end }}{{ if .Name }} {{ .Name }}{{ end }}{{else}}<f><#aa1100,transparent> No Version Available</></f>{{end}}{{ end }}{{ end }} ",
+          "foreground": "#ffeb3b",
+          "background": "transparent",
+          "type": "project",
+          "style": "diamond"
+        }
+      ],
+      "newline": true
+    },
+    {
+      "type": "prompt",
+      "alignment": "right",
+      "segments": [
+        {
+          "leading_diamond": " |",
+          "trailing_diamond": "| ",
+          "template": "  .NET {{ if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }} ",
+          "foreground": "#F7F7F7",
+          "background": "#4E2ACD",
+          "type": "dotnet",
+          "style": "diamond"
+        },
+        {
+          "leading_diamond": " |",
+          "trailing_diamond": "| ",
+          "template": "  FLUT {{ if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }} ",
+          "foreground": "#ffffff",
+          "background": "#06A4CE",
+          "type": "flutter",
+          "style": "diamond"
+        },
+        {
+          "leading_diamond": " |",
+          "trailing_diamond": "| ",
+          "template": "  GO {{ if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }} ",
+          "foreground": "#F2F2F2",
+          "background": "#29BEB0",
+          "type": "go",
+          "style": "diamond"
+        },
+        {
+          "leading_diamond": " |",
+          "trailing_diamond": "| ",
+          "template": "  JAVA {{ if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }} ",
+          "foreground": "#EC2025",
+          "background": "#0D8AC7",
+          "type": "java",
+          "style": "diamond"
+        },
+        {
+          "leading_diamond": " |",
+          "trailing_diamond": "| ",
+          "template": "  KT {{ if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }} ",
+          "foreground": "#ffffff",
+          "background": "#906cff",
+          "type": "kotlin",
+          "style": "diamond"
+        },
+        {
+          "leading_diamond": " |",
+          "trailing_diamond": "| ",
+          "template": "  NODE {{ if .Error }}{{ .Error }}{{ else }}{{ if .PackageManagerIcon }}{{ .PackageManagerIcon }} {{ end }}{{ .Full }}{{ end }} ",
+          "foreground": "#303030",
+          "background": "#68A063",
+          "type": "node",
+          "style": "diamond"
+        },
+        {
+          "leading_diamond": " |",
+          "trailing_diamond": "| ",
+          "template": "  PHP {{ if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }} ",
+          "foreground": "#232531",
+          "background": "#8993BE",
+          "type": "php",
+          "style": "diamond"
+        },
+        {
+          "options": {
+            "display_mode": "files"
+          },
+          "leading_diamond": " |",
+          "trailing_diamond": "| ",
+          "template": "  PY {{ if .Error }}{{ .Error }}{{ else }}{{ if .Venv }}{{ .Venv }}{{ end }}{{ .Full }}{{ end }} ",
+          "foreground": "#FFE873",
+          "background": "#4B8BBE",
+          "type": "python",
+          "style": "diamond"
+        },
+        {
+          "leading_diamond": " |",
+          "trailing_diamond": "| ",
+          "template": "  R {{ if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }} ",
+          "foreground": "#0000ff",
+          "background": "#bbbbff",
+          "type": "r",
+          "style": "diamond"
+        },
+        {
+          "leading_diamond": " |",
+          "trailing_diamond": "| ",
+          "template": "  RB {{ if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }} ",
+          "foreground": "#ffffff",
+          "background": "#4063D8",
+          "type": "ruby",
+          "style": "diamond"
+        },
+        {
+          "leading_diamond": " |",
+          "trailing_diamond": "| ",
+          "template": "  RS {{ if .Error }}{{ .Error }}{{ else }}{{ .Full }}{{ end }} ",
+          "foreground": "#193549",
+          "background": "#99908a",
+          "type": "rust",
+          "style": "diamond"
+        }
+      ]
+    },
+    {
+      "type": "prompt",
+      "alignment": "left",
+      "segments": [
+        {
+          "template": " ROOT ",
+          "foreground": "#cccc00",
+          "powerline_symbol": "|",
+          "background": "#aa1100",
+          "type": "root",
+          "style": "powerline",
+          "invert_powerline": true
+        },
+        {
+          "template": " {{ if gt .Code 0 }}X {{ .Meaning }} {{ .String }}{{ else }}OK{{ end }} ",
+          "foreground": "#ffffff",
+          "powerline_symbol": "|",
+          "background": "#ff8080",
+          "type": "exit",
+          "style": "powerline"
+        },
+        {
+          "template": " {{ .Name }} <f>></f>",
+          "foreground": "transparent",
+          "background": "#4075CC",
+          "type": "shell",
+          "style": "powerline",
+          "foreground_templates": [
+            "{{if eq .Name \"bash\" }}#200000{{end}}",
+            "{{if eq .Name \"zsh\" }}#f6f6f6{{end}}",
+            "{{if eq .Name \"pwsh\" }}#ff7979{{end}}"
+          ],
+          "background_templates": [
+            "{{if eq .Name \"bash\" }}#228b22{{end}}",
+            "{{if eq .Name \"zsh\" }}#4169e1{{end}}",
+            "{{if eq .Name \"pwsh\" }}#52205f{{end}}"
+          ]
+        },
+        {
+          "template": "<f>>></f>",
+          "foreground": "#4075CC",
+          "background": "transparent",
+          "type": "text",
+          "style": "plain",
+          "foreground_templates": [
+            "{{if eq .Shell \"bash\" }}#4da24d{{end}}",
+            "{{if eq .Shell \"zsh\" }}#6686db{{end}}",
+            "{{if eq .Shell \"pwsh\" }}#9b7da2{{end}}"
+          ]
+        }
+      ],
+      "newline": true
+    }
+  ],
+  "version": 4,
+  "final_space": true
+}

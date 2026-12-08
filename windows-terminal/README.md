@@ -239,14 +239,14 @@ You may require to do some customization of the theme.
 
 If you want the weather segment, you must use your own API Key to Open Weather Map. You can read from the Oh-My-Posh documentation on the [Open Weather Map](https://ohmyposh.dev/docs/segments/owm).
 
-In the `new-rebels.omp.json` or `rebel-unikorn.omp.json` theme, you will have to replace the two values started with `<ENTER-YOUR-OWM-` with your own API Key and location.
+In the `rebel-unikorn.omp.json` or `rebel-unikorn-ascii.omp.json` theme, you will have to replace the two values started with `<ENTER-YOUR-OWM-` with your own API Key and location.
 
 ### Customize the shell logo
 
 By default:
 
-- `new-rebels` use the `\uf1d0` charater which is the rebel logo.
-- `rebel-unikorn` use the `\uf1d0 \ue633` charater which is the rebel logo followed by a unicorn.
+- `rebel-unikorn` use the `\uf1d0 \udb85\uddc3\` character which is the rebel logo followed by a unicorn.
+- `rebel-unikorn-ascii` use the `SH PS` ().
 
 If you want a specific one (or a text), well you can "rebel"!
 
@@ -265,6 +265,12 @@ We also add the ability to enable/disable sensitive data to be shown.
 By default, if you followed all our steps, the sensitive data is enabled and will be shown (`$env:OHMYPOSH_SHOW_SENSITIVE_DATA=$true`).
 
 So if you want your userid, computer name and wifi SSID to be masked with `*`, just disabled it with any other value in the environment variable such as, `$env:OHMYPOSH_SHOW_SENSITIVE_DATA=$false`
+
+### Enabling/Disabling Copilot billing status
+
+We also add the ability to enable/disable the billing status of GH Copilot. It's not showing data for GH Enterprise account.
+
+By default, if you followed all our steps, the billing status of GH Copilot should be hidden (`$env:OHMYPOSH_SHOW_COPILOT=$false`).
 
 ## Enhance productivity with some apps
 
@@ -287,12 +293,16 @@ Of course this is optional depending on each applications you installed, but you
 
 ```powershell
 # To use a specific char as a logo, use the character from its unicode ex :  => \uf1d0
-$env:OHMYPOSH_SHELL_LOGO = "" #  is the \uf1d0 (rebel) character
+# Unicorn = 󱗃
+# $env:OHMYPOSH_SHELL_LOGO="" // original rebel only
+# $env:OHMYPOSH_SHELL_LOGO="  󱗃 " #(rebel \uf1d0) (unicorn_variant \udb85\uddc3) (custom-orgmode \ue633)
 # The "OHMYPOSH_SHOW_SENSITIVE_DATA" environment variable is used to enable "sensitive data" to be shown (useful to disabling it when presenting and still having a "kickass" shell)
-$env:OHMYPOSH_SHOW_SENSITIVE_DATA = $true # possible values to enabling sensitive data to be shown : [$true, "True", "true"] any other values will hide the sensitive data
+$env:OHMYPOSH_SHOW_SENSITIVE_DATA=$true # possible values to enabling sensitive data to be shown : [$true, "True", "true", 1] any other values will hide the sensitive data
+# The "OHMYPOSH_SHOW_COPILOT" environment variable is used to enable the billing status of GH Copilot
+$env:OHMYPOSH_SHOW_COPILOT=$false
 
-Invoke-Expression (oh-my-posh --init --shell pwsh --config "$(scoop prefix oh-my-posh)\themes\rebel-unikorn.omp.json")
-# Invoke-Expression (oh-my-posh --init --shell pwsh --config "$(scoop prefix oh-my-posh)\themes\new-rebels.omp.json")
+Invoke-Expression (oh-my-posh init pwsh --config "$(scoop prefix oh-my-posh)/themes/rebel-unikorn.omp.json")
+# Invoke-Expression (oh-my-posh --init --shell pwsh --config "$(scoop prefix oh-my-posh)/themes/rebel-unikorn-ascii.omp.json")
 
 # Alias
 Set-Alias -Name d -Value docker
@@ -303,8 +313,8 @@ Set-Alias -Name ktx -Value kubectx
 Set-Alias -Name kns -Value kubens
 
 # Autocompletes
-Import-Module posh-git
-Import-Module scoop-completion
+# [NEW] enable completion in current shell, use absolute path because PowerShell Core not respect $env:PSModulePath
+Import-Module "$($(Get-Item $(Get-Command scoop.ps1).Path).Directory.Parent.FullName)\modules\scoop-completion"
 Import-Module DockerCompletion
 Import-Module PSKubectlCompletion
 
@@ -330,7 +340,7 @@ function Start-ScoopUpdate {
   )
 
   if($Full.IsPresent) {
-    scoop update * && scoop cleanup * && scoop cache rm * && scoop cache show
+    scoop update * && scoop cache rm * && scoop cache show && scoop cleanup *
   }
   else {
     scoop update && scoop status
