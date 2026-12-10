@@ -82,14 +82,14 @@
     # Usage: git delete-merged [branch (default: repository's default branch)]
     #        e.g. git delete-merged
     #        e.g. git delete-merged feature/foo
-    delete-merged = "!f() { local targetBranch; targetBranch=${1:-$(git default-branch)} && git checkout -q $targetBranch && git branch --merged | grep -v \"\\*\" | xargs -n 1 git branch -d; }; f"
+    delete-merged = "!f() { local targetBranch branches; targetBranch=${1:-$(git default-branch)} && git checkout -q \"$targetBranch\" && branches=$(git branch --format=\"%(if)%(HEAD)%(then)%(else)%(refname:short)%(end)\" --merged) || return $?; printf \"%s\\n\" \"$branches\" | while IFS= read -r branch; do [ -n \"$branch\" ] || continue; git branch -d \"$branch\" || exit $?; done; }; f"
 
     # Deletes branches squashed into given branch.
     # Based on https://github.com/not-an-aardvark/git-delete-squashed
     # Usage: git delete-squashed [branch (default: repository's default branch)]
     #        e.g. git delete-squashed
     #        e.g. git delete-squashed feature/foo
-    delete-squashed = "!f() { local targetBranch; targetBranch=${1:-$(git default-branch)} && git checkout -q $targetBranch && git for-each-ref refs/heads/ \"--format=%(refname:short)\" | while read branch; do mergeBase=$(git merge-base $targetBranch $branch) && [[ $(git cherry $targetBranch $(git commit-tree $(git rev-parse $branch^{tree}) -p $mergeBase -m _)) == \"-\"* ]] && git branch -D $branch; done; }; f"
+    delete-squashed = "!f() { local targetBranch branches; targetBranch=${1:-$(git default-branch)} && git checkout -q \"$targetBranch\" && branches=$(git for-each-ref refs/heads/ \"--format=%(refname:short)\") || return $?; printf \"%s\\n\" \"$branches\" | while IFS= read -r branch; do [ -n \"$branch\" ] || continue; if mergeBase=$(git merge-base \"$targetBranch\" \"$branch\"); then tree=$(git rev-parse \"$branch^{tree}\") || exit $?; commit=$(git commit-tree \"$tree\" -p \"$mergeBase\" -m _) || exit $?; cherry=$(git cherry \"$targetBranch\" \"$commit\") || exit $?; case \"$cherry\" in -*) git branch -D \"$branch\" || exit $? ;; esac; else status=$?; [ \"$status\" -eq 1 ] || exit \"$status\"; fi; done; }; f"
 
     # Rename a file or a folder.
     # Supports rename operations with only case changes.

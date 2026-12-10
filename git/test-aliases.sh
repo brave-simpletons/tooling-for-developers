@@ -339,5 +339,19 @@ run_git delete-merged main
 run_git delete-squashed main
 [ "$status" -eq 0 ] || record_failure 'delete-squashed should succeed when there are no branches to delete'
 
+printf 'Testing deletion errors and unrelated histories...\n'
+GIT_AUTHOR_NAME='' GIT_COMMITTER_NAME='' run_git delete-squashed main
+[ "$status" -ne 0 ] || fail 'delete-squashed should report commit-tree failures'
+git -C "$repo" switch -q --orphan unrelated
+git -C "$repo" commit --allow-empty -qm 'unrelated commit'
+git -C "$repo" switch -q main
+run_git delete-squashed main
+[ "$status" -eq 0 ] && git -C "$repo" show-ref --verify --quiet refs/heads/unrelated ||
+    fail 'delete-squashed should retain branches with unrelated histories'
+git -C "$repo" worktree add -q -b checked-out-merged "$test_dir/other-worktree" main
+run_git delete-merged main
+[ "$status" -ne 0 ] && git -C "$repo" show-ref --verify --quiet refs/heads/checked-out-merged ||
+    fail 'delete-merged should report failures to delete a branch'
+
 [ "$failures" -eq 0 ] || { printf '%s Git alias test(s) failed.\n' "$failures" >&2; exit 1; }
 printf 'Git alias tests passed.\n'
