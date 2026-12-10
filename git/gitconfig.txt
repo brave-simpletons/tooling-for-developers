@@ -14,10 +14,10 @@
 [remote "origin"]
     fetch = +refs/pull/*/merge:refs/remotes/origin/pull/*
 [alias]
-    # Set a repository's default branch override.
-    # Usage: git set-default-branch [branch name (default: main)]
-    #        e.g. git set-default-branch main
-    override-default-branch = "!f() { git config --local overrides.defaultBranch \"${1:-main}\"; }; f"
+    # Overrides a repository's default branch.
+    # Usage: git override-default-branch <branch name>
+    #        e.g. git override-default-branch foo
+    override-default-branch = "!f() { [ -n \"${1:-}\" ] || { printf \"Branch name is required. Usage: git override-default-branch <branch name>\\n\" >&2; return 1; }; git config --local overrides.defaultBranch \"$1\"; }; f"
 
     # Removes a repository's default branch override.
     # Usage: git remove-branch-override
