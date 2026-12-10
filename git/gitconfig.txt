@@ -122,7 +122,7 @@
     #        e.g. git push-up-to 1a2b3c4
     push-up-to = "!f() { local targetRef=${1:-main} && currentBranch=$(git rev-parse --abbrev-ref HEAD) && git push origin $targetRef:refs/heads/$currentBranch; }; f"
 
-    # Show diff of untracked files in the stash corresponding to the given ID. 
+    # Show diff of untracked files in the stash corresponding to the given ID.
     # Usage: git diff-untracked-stashed [stash id (default: 0)]
     #        e.g. git diff-untracked-stashed
     #        e.g. git diff-untracked-stashed 2
