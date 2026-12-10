@@ -26,7 +26,7 @@
     # Gets a repository's default branch.
     # Returns "main" unless an override is set.
     # Usage: git get-default-branch
-    get-default-branch = "!f() { branch=$(git config --get overrides.defaultBranch); status=$?; [ \"$status\" -le 1 ] || return \"$status\"; if [ -n \"$branch\" ]; then printf \"\\033[33m[Default Branch Override: $branch]\\033[0m %s\\n\" >&2; else branch=main; fi; printf \"%s\\n\" \"$branch\"; }; f"
+    get-default-branch = "!f() { branch=$(git config --get overrides.defaultBranch); status=$?; [ \"$status\" -le 1 ] || return \"$status\"; if [ -n \"$branch\" ]; then printf \"\\033[33m[Override: $branch]\\033[0m %s\\n\" >&2; else branch=main; fi; printf \"%s\\n\" \"$branch\"; }; printf \"[Using Default Branch]\\n\" >&2; f"
 
     # Short alias for commit command.
     # Usage: git c <commit message> [commit arguments]
