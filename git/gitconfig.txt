@@ -20,9 +20,9 @@
 	set-default-branch = "!f() { git config --local defaults.branch ${1:-main}; }; f"
 
 	# Gets a repository's default branch.
-	# Throws an error if no default branch is set.
+	# Falls back to master if no default branch is set.
 	# Usage: git get-default-branch
-	get-default-branch = "!f() { branch=$(git config --get defaults.branch) && [ -n \"$branch\" ] || { echo -e \"\\033[31mNo default branch set!\\033[0m Configure with 'set-default-branch'.\" >&2; return 1; }; printf \"%s\\n\" \"$branch\"; }; f"
+	get-default-branch = "!f() { branch=$(git config --get defaults.branch); status=$?; [ \"$status\" -le 1 ] || return \"$status\"; printf \"%s\\n\" \"${branch:-main}\"; }; f"
 
     # Short alias for commit command.
     # Usage: git c <commit message> [commit arguments]
