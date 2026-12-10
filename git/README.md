@@ -14,6 +14,10 @@ The git config file can be used at any configuration level: system, global or lo
 
 For more info, you can read the official documentation of about [git config](https://git-scm.com/docs/git-config)
 
+## Unit Testing Git aliases
+
+Simply run `test-aliases.sh` to execute tests. Script returns a nonzero exit code when an assertion fails.
+
 ## Git-Bash Shell Integration
 
 If you want to install or uninstall the Git-Bash context menu integration (when git is installed from "scoop"), you can use the regedit files
