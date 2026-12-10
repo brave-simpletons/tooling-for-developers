@@ -14,15 +14,15 @@
 [remote "origin"]
     fetch = +refs/pull/*/merge:refs/remotes/origin/pull/*
 [alias]
-    # Set a repository's default branch.
+    # Set a repository's default branch override.
 	# Usage: git set-default-branch [branch name (default: main)]
 	#        e.g. git set-default-branch main
-	set-default-branch = "!f() { git config --local defaults.branch ${1:-main}; }; f"
+	override-default-branch = "!f() { git config --local overrides.defaultBranch \"${1:-main}\"; }; f"
 
 	# Gets a repository's default branch.
-	# Falls back to master if no default branch is set.
+	# Returns "main" unless an override is set.
 	# Usage: git get-default-branch
-	get-default-branch = "!f() { branch=$(git config --get defaults.branch); status=$?; [ \"$status\" -le 1 ] || return \"$status\"; printf \"%s\\n\" \"${branch:-main}\"; }; f"
+	get-default-branch = "!f() { branch=$(git config --get overrides.defaultBranch); status=$?; [ \"$status\" -le 1 ] || return \"$status\"; if [ -n \"$branch\" ]; then printf \"\\033[33m[Override]:\\033[0m %s. >&2; else branch=main; fi; printf \"%s\\n\" \"$branch\"; }; f"
 
     # Short alias for commit command.
     # Usage: git c <commit message> [commit arguments]
