@@ -19,6 +19,10 @@
     #        e.g. git set-default-branch main
     override-default-branch = "!f() { git config --local overrides.defaultBranch \"${1:-main}\"; }; f"
 
+    # Removes a repository's default branch override.
+    # Usage: git remove-branch-override
+    remove-branch-override = "!f() { git config --local --unset overrides.defaultBranch; }; f"
+
     # Gets a repository's default branch.
     # Returns "main" unless an override is set.
     # Usage: git get-default-branch
