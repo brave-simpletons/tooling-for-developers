@@ -14,6 +14,16 @@
 [remote "origin"]
     fetch = +refs/pull/*/merge:refs/remotes/origin/pull/*
 [alias]
+    # Set a repository's default branch.
+	# Usage: git set-default-branch [branch name (default: main)]
+	#        e.g. git set-default-branch main
+	set-default-branch = "!f() { git config --local defaults.branch ${1:-main}; }; f"
+
+	# Gets a repository's default branch.
+	# Throws an error if no default branch is set.
+	# Usage: git get-default-branch
+	get-default-branch = "!f() { branch=$(git config --get defaults.branch) && [ -n \"$branch\" ] || { echo -e \"\\033[31mNo default branch set!\\033[0m Configure with 'set-default-branch'.\" >&2; return 1; }; printf \"%s\\n\" \"$branch\"; }; f"
+
     # Short alias for commit command.
     # Usage: git c <commit message> [commit arguments]
     #        e.g. git c "Lorem ipsum"
