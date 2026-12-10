@@ -20,6 +20,8 @@ Simply run `test-aliases.sh` to execute tests. Script returns a nonzero exit cod
 
 The pre-commit hook also runs these tests when `git/gitconfig.txt` is staged. Install it with `pre-commit install`.
 
+The Git alias tests workflow runs on pull requests. Require its `Git alias tests` check in branch protection to prevent merging when tests fail.
+
 ## Git-Bash Shell Integration
 
 If you want to install or uninstall the Git-Bash context menu integration (when git is installed from "scoop"), you can use the regedit files
