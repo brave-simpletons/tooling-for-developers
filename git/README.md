@@ -18,6 +18,8 @@ For more info, you can read the official documentation of about [git config](htt
 
 Simply run `test-aliases.sh` to execute tests. Script returns a nonzero exit code when an assertion fails.
 
+The pre-commit hook also runs these tests when `git/gitconfig.txt` is staged. Install it with `pre-commit install`.
+
 ## Git-Bash Shell Integration
 
 If you want to install or uninstall the Git-Bash context menu integration (when git is installed from "scoop"), you can use the regedit files
