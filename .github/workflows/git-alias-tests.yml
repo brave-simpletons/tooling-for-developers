@@ -1,0 +1,17 @@
+name: Git alias tests
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  git-alias-tests:
+    name: Git alias tests
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run Git alias tests
+        shell: bash
+        run: bash git/test-aliases.sh

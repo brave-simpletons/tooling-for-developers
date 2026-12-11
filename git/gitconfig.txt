@@ -14,6 +14,25 @@
 [remote "origin"]
     fetch = +refs/pull/*/merge:refs/remotes/origin/pull/*
 [alias]
+    # Overrides a repository's default branch.
+    # Usage: git override-default-branch <branch name>
+    #        e.g. git override-default-branch foo
+    override-default-branch = "!f() { [ -n \"${1:-}\" ] || { printf \"Branch name is required. Usage: git override-default-branch <branch name>\\n\" >&2; return 1; }; git config --local overrides.defaultBranch \"$1\"; }; f"
+
+    # Removes a repository's default branch override.
+    # Usage: git remove-branch-override
+    remove-branch-override = "!f() { git config --local --unset overrides.defaultBranch; }; f"
+
+    # Gets a repository's default branch.
+    # Returns "main" unless an override is set.
+    # Usage: git get-default-branch
+    get-default-branch = "!f() { branch=$(git config --get overrides.defaultBranch); status=$?; [ \"$status\" -le 1 ] || return \"$status\"; if [ -n \"$branch\" ]; then printf \"\\033[33m[Override: $branch]\\033[0m %s\\n\" >&2; else branch=main; fi; printf \"%s\\n\" \"$branch\"; }; f"
+
+    # Gets a repository's default branch with a pretty log message.
+    # Meant to be used by other aliases.
+    # Usage: git default-branch
+    default-branch = "!f() { printf \"[Using Default Branch]\\n\" >&2; git get-default-branch; }; f"
+
     # Short alias for commit command.
     # Usage: git c <commit message> [commit arguments]
     #        e.g. git c "Lorem ipsum"
@@ -41,36 +60,36 @@
     back = "!f() { git switch -; }; f"
 
     # Switches to and pulls given branch.
-    # Usage: git pullitch [branch name (default: main)]
+    # Usage: git pullitch [branch (default: repository's default branch)]
     #        e.g. git pullitch
     #        e.g. git pullitch feature/foo
-    pullitch = "!f() { local targetBranch=${1:-main} && git switch $targetBranch && git pull; }; f"
+    pullitch = "!f() { local targetBranch; targetBranch=${1:-$(git default-branch)} && git switch $targetBranch && git pull; }; f"
 
     # Switches to and pulls given branch, switches back to the original branch and merges from given branch.
-    # Usage: git quick-merge [branch name (default: main)]
+    # Usage: git quick-merge [branch (default: repository's default branch)]
     #        e.g. git quick-merge
     #        e.g. git quick-merge feature/foo
-    quick-merge = "!f() { local targetBranch=${1:-main} && git pullitch $targetBranch && git back && git merge --no-ff $targetBranch; }; f"
+    quick-merge = "!f() { local targetBranch; targetBranch=${1:-$(git default-branch)} && git pullitch $targetBranch && git back && git merge --no-ff $targetBranch; }; f"
 
     # Switches to and pulls given branch, switches back to the original branch and rebases on top of given branch.
-    # Usage: git quick-rebase [branch name (default: main)]
+    # Usage: git quick-rebase [branch (default: repository's default branch)]
     #        e.g. git quick-rebase
     #        e.g. git quick-rebase feature/foo
-    quick-rebase = "!f() { local targetBranch=${1:-main} && git pullitch $targetBranch && git back && git rebase $targetBranch; }; f"
+    quick-rebase = "!f() { local targetBranch; targetBranch=${1:-$(git default-branch)} && git pullitch $targetBranch && git back && git rebase $targetBranch; }; f"
 
     # Deletes branches merged into given branch.
     # Partially based on https://github.com/not-an-aardvark/git-delete-squashed
-    # Usage: git delete-merged [branch name (default: main)]
+    # Usage: git delete-merged [branch (default: repository's default branch)]
     #        e.g. git delete-merged
     #        e.g. git delete-merged feature/foo
-    delete-merged = "!f() { local targetBranch=${1:-main} && git checkout -q $targetBranch && git branch --merged | grep -v \"\\*\" | xargs -n 1 git branch -d; }; f"
+    delete-merged = "!f() { local targetBranch branches; targetBranch=${1:-$(git default-branch)} && git checkout -q \"$targetBranch\" && branches=$(git branch --format=\"%(if)%(HEAD)%(then)%(else)%(refname:short)%(end)\" --merged) || return $?; printf \"%s\\n\" \"$branches\" | while IFS= read -r branch; do [ -n \"$branch\" ] || continue; git branch -d \"$branch\" || exit $?; done; }; f"
 
     # Deletes branches squashed into given branch.
     # Based on https://github.com/not-an-aardvark/git-delete-squashed
-    # Usage: git delete-squashed [branch name (default: main)]
+    # Usage: git delete-squashed [branch (default: repository's default branch)]
     #        e.g. git delete-squashed
     #        e.g. git delete-squashed feature/foo
-    delete-squashed = "!f() { local targetBranch=${1:-main} && git checkout -q $targetBranch && git for-each-ref refs/heads/ \"--format=%(refname:short)\" | while read branch; do mergeBase=$(git merge-base $targetBranch $branch) && [[ $(git cherry $targetBranch $(git commit-tree $(git rev-parse $branch^{tree}) -p $mergeBase -m _)) == \"-\"* ]] && git branch -D $branch; done; }; f"
+    delete-squashed = "!f() { local targetBranch branches; targetBranch=${1:-$(git default-branch)} && git checkout -q \"$targetBranch\" && branches=$(git for-each-ref refs/heads/ \"--format=%(refname:short)\") || return $?; printf \"%s\\n\" \"$branches\" | while IFS= read -r branch; do [ -n \"$branch\" ] || continue; if mergeBase=$(git merge-base \"$targetBranch\" \"$branch\"); then tree=$(git rev-parse \"$branch^{tree}\") || exit $?; commit=$(git commit-tree \"$tree\" -p \"$mergeBase\" -m _) || exit $?; cherry=$(git cherry \"$targetBranch\" \"$commit\") || exit $?; case \"$cherry\" in -*) git branch -D \"$branch\" || exit $? ;; esac; else status=$?; [ \"$status\" -eq 1 ] || exit \"$status\"; fi; done; }; f"
 
     # Rename a file or a folder.
     # Supports rename operations with only case changes.
@@ -93,22 +112,22 @@
     reword = "!f() { local newMessage=$1 && git commit --amend -m \"$newMessage\"; }; f"
 
     # Switches and pulls latest from given branch, prunes remote branches, fetches tags and deletes branches merged into given branch.
-    # Usage: git clean-merged [branch name (default: main)]
+    # Usage: git clean-merged [branch (default: repository's default branch)]
     #        e.g. git clean-merged
     #        e.g. git clean-merged feature/foo
-    clean-merged = "!f() { local targetBranch=${1:-main} && git switch $targetBranch && git pull -f -p --tags && git delete-merged $targetBranch; }; f"
+    clean-merged = "!f() { local targetBranch; targetBranch=${1:-$(git default-branch)} && git switch $targetBranch && git pull -f -p --tags && git delete-merged $targetBranch; }; f"
 
     # Switches and pulls latest from given branch, prunes remote branches, fetches tags and deletes branches squashed into given branch.
-    # Usage: git clean-squashed [branch name (default: main)]
+    # Usage: git clean-squashed [branch (default: repository's default branch)]
     #        e.g. git clean-squashed
     #        e.g. git clean-squashed feature/foo
-    clean-squashed = "!f() { local targetBranch=${1:-main} && git switch $targetBranch && git pull -f -p --tags && git delete-squashed $targetBranch; }; f"
+    clean-squashed = "!f() { local targetBranch; targetBranch=${1:-$(git default-branch)} && git switch $targetBranch && git pull -f -p --tags && git delete-squashed $targetBranch; }; f"
 
     # Alias for clean-squashed.
-    # Usage: git tidy [branch name (default: main)]
+    # Usage: git tidy [branch (default: repository's default branch)]
     #        e.g. git tidy
     #        e.g. git tidy feature/foo
-    tidy = "!f() { local targetBranch=${1:-main} && git clean-squashed $targetBranch; }; f"
+    tidy = "!f() { local targetBranch; targetBranch=${1:-$(git default-branch)} && git clean-squashed $targetBranch; }; f"
 
     # Remove all dangling commits (including those still reachable from stashes and other reflogs).
     # Based on https://stackoverflow.com/a/4528593
@@ -116,13 +135,13 @@
     purge-dangling = "!f() { git reflog expire --expire-unreachable=now --all && git gc --prune=now; }; f"
 
     # Pushes current branch history up to the specified reference.
-    # Usage: git push-up-to <ref>
+    # Usage: git push-up-to [ref (default: repository's default branch)]
     #        e.g. git push-up-to feature/foo
     #        e.g. git push-up-to v1.0.0
     #        e.g. git push-up-to 1a2b3c4
-    push-up-to = "!f() { local targetRef=${1:-main} && currentBranch=$(git rev-parse --abbrev-ref HEAD) && git push origin $targetRef:refs/heads/$currentBranch; }; f"
+    push-up-to = "!f() { local targetRef; targetRef=${1:-$(git default-branch)} && currentBranch=$(git rev-parse --abbrev-ref HEAD) && git push origin $targetRef:refs/heads/$currentBranch; }; f"
 
-    # Show diff of untracked files in the stash corresponding to the given ID. 
+    # Show diff of untracked files in the stash corresponding to the given ID.
     # Usage: git diff-untracked-stashed [stash id (default: 0)]
     #        e.g. git diff-untracked-stashed
     #        e.g. git diff-untracked-stashed 2
